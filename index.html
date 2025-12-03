@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Black Force Shop – Auto Converter</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f2f2f2;
+        padding: 20px;
+    }
+    .box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        max-width: 480px;
+        margin: auto;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 10px;
+        color: #222;
+    }
+    textarea, select, button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: 1px solid #bbb;
+        border-radius: 6px;
+    }
+    button {
+        background: #000;
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+        border: none;
+    }
+    button:hover {
+        background: #444;
+    }
+    .output {
+        background: #fff;
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        display: none;
+        font-size: 14px;
+    }
+    .loader {
+        display: none;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .copy-btn {
+        background: green;
+        margin-top: 10px;
+        display: none;
+        border: none;
+        color: white;
+        padding: 10px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #555;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="box">
+    <h2>⚡ Black Force Shop Converter</h2>
+
+    <textarea id="deal" placeholder="Paste your link/text here..."></textarea>
+
+    <select id="convert_option">
+        <option value="convert_only">Convert Only</option>
+        <option value="convert_share">Convert + Share</option>
+    </select>
+
+    <button onclick="convertDeal()">Convert Now</button>
+
+    <div class="loader" id="loader">Processing... Please wait ⏳</div>
+
+    <div id="output" class="output"></div>
+    <button id="copyBtn" class="copy-btn" onclick="copyOutput()">Copy Converted Text</button>
+</div>
+
+<footer>© Black Force Shop Powered by EarnKaro API</footer>
+
+<script>
+
+// ⚠️ YOUR PRIVATE API KEY HERE
+const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGI4OTE2NzI5NmNiZGFlMDVjOTIzMmQiLCJlYXJua2FybyI6IjEyMTA5NDUiLCJpYXQiOjE3NjQ3Nzc3MTR9.n38hXcEnKjon1eJBOAOPKZSo8j1FPORgBsltWdeDces";  // ← তোমার key বসাও
+
+async function convertDeal() {
+
+    let deal = document.getElementById("deal").value;
+    let option = document.getElementById("convert_option").value;
+    let outputBox = document.getElementById("output");
+    let loader = document.getElementById("loader");
+    let copyBtn = document.getElementById("copyBtn");
+
+    if (!deal.trim()) {
+        outputBox.style.display = "block";
+        outputBox.innerHTML = "⚠️ Please enter a link or text first.";
+        copyBtn.style.display = "none";
+        return;
+    }
+
+    loader.style.display = "block";
+    outputBox.style.display = "none";
+    copyBtn.style.display = "none";
+
+    try {
+        let response = await fetch("https://ekaro-api.affiliaters.in/api/converter/public", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + API_KEY,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                deal: deal,
+                convert_option: option
+            })
+        });
+
+        let result = await response.json();
+        loader.style.display = "none";
+
+        if (result.success) {
+            outputBox.style.display = "block";
+            outputBox.innerHTML = "<strong>Converted 👇</strong><br><br>" + result.data;
+            copyBtn.style.display = "block";
+        } else {
+            outputBox.style.display = "block";
+            outputBox.innerHTML = "❌ Error: " + result.message;
+        }
+
+    } catch (err) {
+        loader.style.display = "none";
+        outputBox.style.display = "block";
+        outputBox.innerHTML = "⚠️ Something went wrong, try again!";
+    }
+}
+
+// 📌 Simple Copy Button
+function copyOutput() {
+    let text = document.getElementById("output").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Copied Successfully!");
+}
+
+</script>
+
+</body>
+</html>
